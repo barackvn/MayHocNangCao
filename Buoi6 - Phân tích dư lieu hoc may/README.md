@@ -42,3 +42,18 @@
   - **Nạp dữ liệu:** Tải bộ dữ liệu ung thư vú `load_breast_cancer()` và tách `X`, `y`.
   - **1.2 Use manual `train_test_split`:** Chia thủ công tỷ lệ `test_size=0.2`, huấn luyện `LogisticRegression()` và xuất ma trận nhầm lẫn `confusion_matrix`.
   - **1.3 Use `StratifiedKFold`:** Chia 5-fold phân tầng (`n_splits=5, shuffle=True, random_state=45`), huấn luyện `LogisticRegression(C=2)` qua từng fold, tính `roc_auc_score`, in ma trận nhầm lẫn và tính trung bình điểm CV (`Mean cv Score`).
+
+---
+
+### 3. Bài tập RAG: Retrieval-Augmented Generation nâng cao (Google AI Studio / Gemini API)
+[![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/barackvn/MayHocNangCao/blob/main/Buoi6%20-%20Ph%C3%A2n%20t%C3%ADch%20d%C6%B0%20lieu%20hoc%20may/DuongQuocThuong_STT66_BT_RAG_Gemini.ipynb)
+
+* **Tập tin notebook:** [DuongQuocThuong_STT66_BT_RAG_Gemini.ipynb](https://github.com/barackvn/MayHocNangCao/blob/main/Buoi6%20-%20Ph%C3%A2n%20t%C3%ADch%20d%C6%B0%20lieu%20hoc%20may/DuongQuocThuong_STT66_BT_RAG_Gemini.ipynb)
+* **Tham khảo kiến trúc:** `26410115_NongNguyenThanh_BT_RAG.ipynb`
+* **API & Mô hình sử dụng:** Google AI Studio (`google-genai` SDK) — Chat: `gemini-3.8-flash`, Embedding: `gemini-embedding-001`
+* **Knowledge Base:** 12 tài liệu nội bộ của công ty hư cấu **Sao Mai MedTech** (`D01` → `D12`) với thông tin đan chéo nhau.
+* **Kiến trúc pipeline:**
+  - Contextual Chunk Headers + Chunking chồng lấn 1 câu.
+  - Hybrid Retrieval: Dense (`gemini-embedding-001` + Cosine) kết hợp Sparse (`BM25` thuần Python) qua **Reciprocal Rank Fusion (RRF)**.
+  - Query Decomposition + Iterative Multi-Hop Retrieval (`max_hops=2`) + LLM Re-ranking (lọc ngưỡng) + Guardrail từ chối câu hỏi ngoài phạm vi.
+  - Đánh giá so sánh **Naive RAG vs Advanced RAG** trên bộ câu hỏi đa tài liệu (`EVAL_SET`).
