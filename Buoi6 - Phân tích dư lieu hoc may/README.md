@@ -45,15 +45,20 @@
 
 ---
 
-### 3. Bài tập RAG: Retrieval-Augmented Generation nâng cao (Google AI Studio / Gemini API)
-[![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/barackvn/MayHocNangCao/blob/main/Buoi6%20-%20Ph%C3%A2n%20t%C3%ADch%20d%C6%B0%20lieu%20hoc%20may/DuongQuocThuong_STT66_BT_RAG_Gemini.ipynb)
+### 3. Bài tập RAG: Retrieval-Augmented Generation nâng cao & KG-RAG (Google AI Studio / Gemini API)
+[![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/barackvn/MayHocNangCao/blob/main/Buoi6%20-%20Ph%C3%A2n%20t%C3%ADch%20d%C6%B0%20lieu%20hoc%20may/26410127_DuongQuocThuong_BT_RAG.ipynb)
 
-* **Tập tin notebook:** [DuongQuocThuong_STT66_BT_RAG_Gemini.ipynb](https://github.com/barackvn/MayHocNangCao/blob/main/Buoi6%20-%20Ph%C3%A2n%20t%C3%ADch%20d%C6%B0%20lieu%20hoc%20may/DuongQuocThuong_STT66_BT_RAG_Gemini.ipynb)
-* **Tham khảo kiến trúc:** `26410115_NongNguyenThanh_BT_RAG.ipynb`
+* **Tập tin notebook:** [26410127_DuongQuocThuong_BT_RAG.ipynb](https://github.com/barackvn/MayHocNangCao/blob/main/Buoi6%20-%20Ph%C3%A2n%20t%C3%ADch%20d%C6%B0%20lieu%20hoc%20may/26410127_DuongQuocThuong_BT_RAG.ipynb) *(và bản trước đó [DuongQuocThuong_STT66_BT_RAG_Gemini.ipynb](https://github.com/barackvn/MayHocNangCao/blob/main/Buoi6%20-%20Ph%C3%A2n%20t%C3%ADch%20d%C6%B0%20lieu%20hoc%20may/DuongQuocThuong_STT66_BT_RAG_Gemini.ipynb))*
+* **Tài liệu tham khảo:** `26410115_NongNguyenThanh_BT_RAG.ipynb` và `Bao_cao_Kien_truc_Tong_the_TrafficAI_4_Hinh.docx` (mô hình KG+RAG 2 vai trò LLM)
 * **API & Mô hình sử dụng:** Google AI Studio (`google-genai` SDK) — Chat: `gemini-3.8-flash`, Embedding: `gemini-embedding-001`
 * **Knowledge Base:** 12 tài liệu nội bộ của công ty hư cấu **Sao Mai MedTech** (`D01` → `D12`) với thông tin đan chéo nhau.
 * **Kiến trúc pipeline:**
   - Contextual Chunk Headers + Chunking chồng lấn 1 câu.
   - Hybrid Retrieval: Dense (`gemini-embedding-001` + Cosine) kết hợp Sparse (`BM25` thuần Python) qua **Reciprocal Rank Fusion (RRF)**.
   - Query Decomposition + Iterative Multi-Hop Retrieval (`max_hops=2`) + LLM Re-ranking (lọc ngưỡng) + Guardrail từ chối câu hỏi ngoài phạm vi.
-  - Đánh giá so sánh **Naive RAG vs Advanced RAG** trên bộ câu hỏi đa tài liệu (`EVAL_SET`).
+  - **Cơ chế KG-RAG (bổ sung theo kiến trúc TrafficAI):**
+    - Xây dựng Đồ thị Tri thức (`KG_CONCEPTS`, `KG_TRIPLES` với `networkx`) và trực quan hóa đồ thị các thực thể.
+    - **LLM Vai trò 1 (Normalize & Extract):** Trích xuất thực thể & tham số ràng buộc nghiệp vụ.
+    - **Subgraph Matching (2-hop) + Mô-đun Suy diễn tất định:** Áp dụng luật tính phép năm, điều kiện làm việc từ xa tại Cần Thơ, chi phí hợp đồng tối thiểu MedVault, thưởng KPI.
+    - **LLM Vai trò 2 (Interpret & Citation):** Tổng hợp tri thức KG + Suy diễn + Hybrid RAG kèm trích dẫn `[Dxx]`.
+  - Đánh giá so sánh **Naive RAG vs Advanced Hybrid RAG vs KG-RAG** trên bộ câu hỏi đa tài liệu (`EVAL_SET`).
