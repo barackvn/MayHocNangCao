@@ -1,6 +1,6 @@
 """
 Chạy suy luận trên ảnh tĩnh (hoặc video) kết hợp 2 mô hình YOLO (không dùng ByteTrack ở giai đoạn test ảnh):
-  - Model 1 (2-Stage Smart Crop): yolo11n.pt (person) -> cắt 65% trên + 15% padding -> best_smoking.pt (imgsz=320/416)
+  - Model 1 (2-Stage Smart Crop): yolo11n.pt (person) -> cắt 50% trên + 15% padding -> best_smoking.pt (imgsz=640)
   - Model 2 (1-Stage toàn khung hình): best_fire_smoke.pt (imgsz=640)
 
 Ví dụ chạy test bằng hình ảnh:
@@ -21,7 +21,7 @@ COLOR_MAP = {
 }
 
 
-def smart_crop_upper_body(frame, box_xyxy, top_ratio=0.65, pad_ratio=0.15):
+def smart_crop_upper_body(frame, box_xyxy, top_ratio=0.50, pad_ratio=0.15):
     h_img, w_img = frame.shape[:2]
     x1, y1, x2, y2 = [int(v) for v in box_xyxy]
     bw, bh = x2 - x1, y2 - y1
@@ -100,8 +100,8 @@ def main():
     parser.add_argument("--person-weights", default="yolo11n.pt", help="Model Stage 1 detect người")
     parser.add_argument("--smoking-weights", default="weights/best_smoking.pt", help="Model 1 (Hút thuốc)")
     parser.add_argument("--fire-weights", default="weights/best_fire_smoke.pt", help="Model 2 (Khói & Lửa)")
-    parser.add_argument("--smoking-imgsz", type=int, default=320, help="Kích thước ảnh crop cho Model Smoking")
-    parser.add_argument("--conf", type=float, default=0.35, help="Ngưỡng tin cậy")
+    parser.add_argument("--smoking-imgsz", type=int, default=640, help="Kích thước ảnh crop cho Model Smoking")
+    parser.add_argument("--conf", type=float, default=0.25, help="Ngưỡng tin cậy")
     parser.add_argument("--save", default=None, help="Đường dẫn lưu ảnh/video kết quả")
     args = parser.parse_args()
 
