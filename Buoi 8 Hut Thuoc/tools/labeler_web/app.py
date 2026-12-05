@@ -248,15 +248,17 @@ def export_dataset(project: str, req: ExportReq):
     if abs(total_r - 1.0) > 1e-3:
         raise HTTPException(status_code=400, detail="Tổng tỷ lệ train + dev + test phải bằng 1.0")
 
-    # Lấy tất cả ảnh đã có file .txt (chứa >= 0 dòng; bỏ qua ảnh chưa gán nhãn)
+    # Lấy tất cả ảnh đã có file .txt (chứa >= 0 dòng; file .txt rỗng dùng làm ảnh nền Hard Negative!)
+    # Đồng thời lọc bỏ box quá nhỏ (< 4x4 px ở kích thước 416x416, tức w < 0.008 hoặc h < 0.008)
     labeled_pairs = []
     for p in sorted(raw_dir.iterdir()):
         if p.is_file() and p.suffix.lower() in IMG_EXTS:
             lbl = p.with_suffix(".txt")
             if lbl.exists():
-                boxes = read_yolo_txt(lbl)
+                raw_boxes = read_yolo_txt(lbl)
+                boxes = [b for b in raw_boxes if b["w"] >= 0.008 and b["h"] >= 0.008]
                 dom_cls = Counter(b["cls"] for b in boxes).most_common(1)[0][0] if boxes else -1
-                labeled_pairs.append((p, lbl, dom_cls))
+                labeled_pairs.append((p, lbl, boxes, dom_cls))
 
     if len(labeled_pairs) < 3:
         raise HTTPException(status_code=400, detail="Cần ít nhất 3 ảnh đã gán nhãn để chia train / dev / test.")
@@ -274,7 +276,7 @@ def export_dataset(project: str, req: ExportReq):
     rng = random.Random(req.seed)
     by_cls: Dict[int, list] = {}
     for item in labeled_pairs:
-        by_cls.setdefault(item[2], []).append(item)
+        by_cls.setdefault(item[3], []).append(item)
 
     splits = {"train": [], "dev": [], "test": []}
     for cls_id, items in by_cls.items():
@@ -293,9 +295,10 @@ def export_dataset(project: str, req: ExportReq):
             splits["train"].extend(items)
 
     for split_name, items in splits.items():
-        for img_p, lbl_p, _ in items:
+        for img_p, lbl_p, boxes, _ in items:
             shutil.copy2(img_p, ds_dir / "images" / split_name / img_p.name)
-            shutil.copy2(lbl_p, ds_dir / "labels" / split_name / lbl_p.name)
+            lines = [f"{b['cls']} {b['xc']:.6f} {b['yc']:.6f} {b['w']:.6f} {b['h']:.6f}" for b in boxes]
+            (ds_dir / "labels" / split_name / lbl_p.name).write_text("\n".join(lines), encoding="utf-8")
 
     data_yaml = {
         "path": str(ds_dir.resolve()),

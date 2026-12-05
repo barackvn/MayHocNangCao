@@ -1,0 +1,8 @@
+path: C:\Users\Admin\Desktop\Hosonhaphoc\09-DS200.G11.CN2.TTNT - Phân tích dữ liệu
+  lớn - Hà Minh Tân\Buoi 8 Hut Thuoc\data\dataset_fire_smoke
+train: images/train
+val: images/dev
+test: images/test
+names:
+  0: smoke
+  1: fire
